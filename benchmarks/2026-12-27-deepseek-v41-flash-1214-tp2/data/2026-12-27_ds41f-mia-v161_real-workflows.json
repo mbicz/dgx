@@ -1,0 +1,106 @@
+{
+  "artifacts": {
+    "report_sha256": "sha256:8336f872cddeb0febf1132ce0a24ac7060e78a85352519724075f5a06511078b",
+    "client": "private-operator-workflows-client",
+    "corpus": "private-technical-docs-corpus (45,380 tokens)"
+  },
+  "benchmark": {
+    "kind": "agent_workflow",
+    "seed": null,
+    "selection": "Cold 45K document QA, cached follow-up, 2-turn storage tool call, and 4-session concurrent batch",
+    "suite": "operator workflows",
+    "version": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e"
+  },
+  "comparability": {
+    "input_set_id": "sha256:846fa970e60d229fdc427630442b357293d28247bb2b77fe7359cf383a7139a3",
+    "limitations": [
+      "VISION=0 isolated trial on drained dual-GPU pair.",
+      "EXPERT_TOPP=0.85 expert pruning enabled; stock v1.6.1 defaults (PF_MOE_FP8=0, PF_4K=0).",
+      "CUDA 13.3 container on driver 580.178.04."
+    ],
+    "scorer_version": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e",
+    "tool_schema_sha256": "sha256:c74d6fcac4714065ebff7f2ec00a88a1dbab05e993a3bb2a99b11122c561efa3"
+  },
+  "components": [
+    {
+      "id": "actor",
+      "model": {
+        "name": "Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw",
+        "quantization": "EXL3 2.92 bpw, EXPERT_TOPP=0.85",
+        "revision": "d6b31baf100cc5952ca854a1111f7bbf0bf7545f"
+      },
+      "reasoning": {
+        "temperature": 0,
+        "thinking": false
+      },
+      "recipe": {
+        "configuration": {
+          "context": 524288,
+          "expert_topp": 0.85,
+          "pf_4k": 0,
+          "pf_moe_fp8": 0,
+          "pool_tokens": 524288,
+          "slots": 4,
+          "vision": false
+        },
+        "id": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
+        "revision": "1035d447827b390a0c5e188dbb744d1b74265940"
+      },
+      "role": "actor",
+      "runtime": {
+        "image": "sha256:dad3c3c0b0364d42bb320d1be28711d3a8808ccf31d7302a2d248cd087adb7fb",
+        "name": "TensorFold Zig",
+        "version": "83b5b7f186570f74066f31454b43f499d54a8628 + Mia v1.6.1 (GLP off)"
+      }
+    }
+  ],
+  "configuration_fingerprint": "e37d7f352f5897c5357e25f10564ee0b218c0537f9e0092f29b2a2e8b1d7f9dd",
+  "execution": {
+    "concurrency": 4,
+    "serial_concurrency": 1,
+    "trials": 6,
+    "warmups": 0
+  },
+  "metrics": {
+    "performance": {
+      "batch_wall_s": 40.2564,
+      "cold_docs_prefill_tok_s": 2523.2,
+      "cold_docs_prompt_tokens": 45380.0,
+      "cold_docs_ttft_s": 17.9848,
+      "cold_docs_wall_s": 18.263,
+      "serial_tool_wall_s": 1.4793,
+      "warm_docs_cache_tokens": 45376.0,
+      "warm_docs_ttft_s": 0.4989,
+      "warm_docs_wall_s": 0.7343
+    },
+    "quality": {
+      "docs_turns_attempted": 36,
+      "docs_turns_passed": 36,
+      "request_errors": [],
+      "tool_sessions_attempted": 18,
+      "tool_sessions_passed": 17
+    }
+  },
+  "run_id": "2026-12-27_ds41f-mia-v161_real-workflows",
+  "schema_version": 1,
+  "serving": {
+    "configuration": {
+      "driver": "580.178.04",
+      "kernel": "7.0.0-1019-nvidia-64k",
+      "node_0_median_mhz": 2431,
+      "node_1_median_mhz": 2450
+    },
+    "hosts": [
+      "node-0",
+      "node-1"
+    ],
+    "topology": "2\u00d7 DGX Spark TP2, direct ConnectX-7 RoCE (dual rail)"
+  },
+  "started_at": "2026-12-27T21:13:07.224054+00:00",
+  "status": "completed",
+  "workflow": {
+    "edges": [],
+    "orchestrator": "real-workloads.py",
+    "orchestrator_revision": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e"
+  }
+}

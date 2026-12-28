@@ -1,0 +1,119 @@
+{
+  "artifacts": {
+    "report_sha256": "sha256:94006a0025171d6c99f3540a5d8374edfe819a5ab0be89c737958bb74820dbcc",
+    "client": "scripts/sparkdash_replay.py"
+  },
+  "benchmark": {
+    "kind": "throughput",
+    "seed": 1234,
+    "selection": "8K/32K/128K salted cold prefill, 32K/128K warm repeats, C1/C4 prose & JSON decode (6 reps), 30 fixed QA",
+    "suite": "SparkDash pinned replay + warm repeats",
+    "version": "e9504e532b8b1c865bfe8314ee25dedd45d860a2"
+  },
+  "comparability": {
+    "input_set_id": "sha256:e9504e532b8b1c865bfe8314ee25dedd45d860a2",
+    "limitations": [
+      "VISION=0 containerized isolated trial on drained dual-GPU pair.",
+      "CUDA 13.0 compatibility library (host driver 580.178.04 / CUDA 13.0; published upstream numbers use CUDA 13.5).",
+      "DS41_PAGE_KINDS=1 sorted node 0 expert slab (245.1 GB/s) but not node 1 (234.6 GB/s).",
+      "Read 2,090.1 GiB (A) + 2,109.9 GiB (B) from internal NVMe across benchmark; USB-C read=0.0000 GiB."
+    ],
+    "scorer_version": "99a3d4b8f51ddcd37f5216cdd8317a97818efc109e894e28e7f2ccdfe61ecbe0",
+    "tool_schema_sha256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "components": [
+    {
+      "id": "actor",
+      "model": {
+        "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "quantization": "Original native FP8/BF16 weights (TP2 NVMe offload, 271/384 experts resident/layer)",
+        "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe"
+      },
+      "reasoning": {
+        "qa_thinking": false,
+        "temperature": 1.0,
+        "thinking": true,
+        "top_k": 20
+      },
+      "recipe": {
+        "configuration": {
+          "cuda_lib": "cuda130",
+          "ds41_page_kinds": 1,
+          "ds41_tp2_avg_cap": 260,
+          "effective_avg_cap": 271,
+          "kv_tokens": 4194304,
+          "max_model_len": 1048576,
+          "max_slots": 16,
+          "storage": "100% internal NVMe (USB-C read=0.0000 GiB)",
+          "vision": false
+        },
+        "id": "knapcio/ds41-fast",
+        "revision": "e80eba71dc566b686291b5d8e519dbf874ccdc0e"
+      },
+      "role": "actor",
+      "runtime": {
+        "image": "sha256:46b214e9371f4229675d0e6b2f7187c0e646175541617eb24aa742186108d1e1",
+        "name": "ds41-fast",
+        "version": "v0.20.0 (ds41-serve-linux-arm64 + libds41_fast-sm121a-cuda130.so)"
+      }
+    }
+  ],
+  "configuration_fingerprint": "a81a62cbf7ca05d69286d5cf9e9a91c39d8725083d6e80c6d5b75c52b65dee65",
+  "execution": {
+    "concurrency": 4,
+    "serial_concurrency": 1,
+    "trials": 6,
+    "warmups": 1
+  },
+  "metrics": {
+    "performance": {
+      "decode_json_c1_tok_s": 49.63,
+      "decode_json_c4_tok_s": 79.42,
+      "decode_prose_c1_tok_s": 41.16,
+      "decode_prose_c4_tok_s": 77.23,
+      "prefill_128k_adj_tok_s": 8207.8,
+      "prefill_128k_raw_tok_s": 7775.4,
+      "prefill_128k_ttft_s": 16.8609,
+      "prefill_128k_warm_cached_tokens": 131087,
+      "prefill_128k_warm_ttft_s": 0.0064,
+      "prefill_32k_adj_tok_s": 8523.9,
+      "prefill_32k_raw_tok_s": 6925.0,
+      "prefill_32k_ttft_s": 4.734,
+      "prefill_32k_warm_cached_tokens": 32783,
+      "prefill_32k_warm_ttft_s": 0.0056,
+      "prefill_8k_adj_tok_s": 5511.9,
+      "prefill_8k_raw_tok_s": 3452.7,
+      "prefill_8k_ttft_s": 2.377
+    },
+    "quality": {
+      "failed_items": [
+        "fixed-19",
+        "fixed-29"
+      ],
+      "fixed_qa_attempted": 30,
+      "fixed_qa_passed": 28
+    }
+  },
+  "run_id": "2026-12-27_ds41f-majewski-v020_sparkdash",
+  "schema_version": 1,
+  "serving": {
+    "configuration": {
+      "driver": "580.178.04",
+      "kernel": "7.0.0-1019-nvidia-64k",
+      "node_0_median_mhz": 2470,
+      "node_1_median_mhz": 2483
+    },
+    "hosts": [
+      "node-0",
+      "node-1"
+    ],
+    "topology": "2\u00d7 DGX Spark TP2, direct ConnectX-7 RoCE (dual rail)"
+  },
+  "started_at": "2026-12-28T00:20:20.340170+00:00",
+  "status": "completed",
+  "workflow": {
+    "edges": [],
+    "orchestrator": "sparkdash replay.py",
+    "orchestrator_revision": "99a3d4b8f51ddcd37f5216cdd8317a97818efc109e894e28e7f2ccdfe61ecbe0"
+  }
+}

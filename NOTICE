@@ -1,0 +1,15 @@
+Third-Party Notices
+===================
+
+This repository includes benchmark replay tooling and results derived from
+prompt constants in MiaAI-Lab/sparkDash:
+
+- MiaAI-Lab/sparkDash (https://github.com/MiaAI-Lab/sparkDash)
+  Commit: e9504e532b8b1c865bfe8314ee25dedd45d860a2
+  License: Apache License 2.0
+
+Evaluated upstream serving projects (linked, not redistributed here):
+- ashhart/TensorFold (Apache-2.0)
+- MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks (Apache-2.0 / MIT)
+- wojo/ArcFlash-DSV41-1214-4M-2x-Spark (Apache-2.0)
+- knapcio/ds41-fast

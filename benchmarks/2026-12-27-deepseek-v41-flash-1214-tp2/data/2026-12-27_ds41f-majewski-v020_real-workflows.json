@@ -1,0 +1,109 @@
+{
+  "artifacts": {
+    "report_sha256": "sha256:029870554e02eac3edcc8da6c60ce4974e4615afd3c47b2866786c19b3fbefee",
+    "client": "private-operator-workflows-client",
+    "corpus": "private-technical-docs-corpus (45,380 tokens)"
+  },
+  "benchmark": {
+    "kind": "agent_workflow",
+    "seed": null,
+    "selection": "Cold 45K document QA, cached follow-up, 2-turn storage tool call, and 4-session concurrent batch",
+    "suite": "operator workflows",
+    "version": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e"
+  },
+  "comparability": {
+    "input_set_id": "sha256:846fa970e60d229fdc427630442b357293d28247bb2b77fe7359cf383a7139a3",
+    "limitations": [
+      "VISION=0 containerized isolated trial on drained dual-GPU pair.",
+      "CUDA 13.0 compatibility library (host driver 580.178.04 / CUDA 13.0; published upstream numbers use CUDA 13.5).",
+      "DS41_PAGE_KINDS=1 sorted node 0 expert slab (245.1 GB/s) but not node 1 (234.6 GB/s).",
+      "Read 2,090.1 GiB (A) + 2,109.9 GiB (B) from internal NVMe across benchmark; USB-C read=0.0000 GiB."
+    ],
+    "scorer_version": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e",
+    "tool_schema_sha256": "sha256:c74d6fcac4714065ebff7f2ec00a88a1dbab05e993a3bb2a99b11122c561efa3"
+  },
+  "components": [
+    {
+      "id": "actor",
+      "model": {
+        "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "quantization": "Original native FP8/BF16 weights (TP2 NVMe offload, 271/384 experts resident/layer)",
+        "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe"
+      },
+      "reasoning": {
+        "temperature": 0,
+        "thinking": false
+      },
+      "recipe": {
+        "configuration": {
+          "cuda_lib": "cuda130",
+          "ds41_page_kinds": 1,
+          "ds41_tp2_avg_cap": 260,
+          "effective_avg_cap": 271,
+          "kv_tokens": 4194304,
+          "max_model_len": 1048576,
+          "max_slots": 16,
+          "storage": "100% internal NVMe (USB-C read=0.0000 GiB)",
+          "vision": false
+        },
+        "id": "knapcio/ds41-fast",
+        "revision": "e80eba71dc566b686291b5d8e519dbf874ccdc0e"
+      },
+      "role": "actor",
+      "runtime": {
+        "image": "sha256:46b214e9371f4229675d0e6b2f7187c0e646175541617eb24aa742186108d1e1",
+        "name": "ds41-fast",
+        "version": "v0.20.0 (ds41-serve-linux-arm64 + libds41_fast-sm121a-cuda130.so)"
+      }
+    }
+  ],
+  "configuration_fingerprint": "6601482e0e091cfb9efdd6e331456d790bc2dda261f43f1dcefd42d82f5c7a13",
+  "execution": {
+    "concurrency": 4,
+    "serial_concurrency": 1,
+    "trials": 6,
+    "warmups": 0
+  },
+  "metrics": {
+    "performance": {
+      "batch_wall_s": 44.9302,
+      "cold_docs_prefill_tok_s": 2768.5,
+      "cold_docs_prompt_tokens": 45380.0,
+      "cold_docs_ttft_s": 16.3921,
+      "cold_docs_wall_s": 16.824,
+      "serial_tool_wall_s": 3.4425,
+      "warm_docs_cache_tokens": 45380.0,
+      "warm_docs_ttft_s": 0.7894,
+      "warm_docs_wall_s": 1.1235
+    },
+    "quality": {
+      "docs_turns_attempted": 36,
+      "docs_turns_passed": 36,
+      "request_errors": [],
+      "tool_sessions_attempted": 18,
+      "tool_sessions_passed": 13
+    }
+  },
+  "run_id": "2026-12-27_ds41f-majewski-v020_real-workflows",
+  "schema_version": 1,
+  "serving": {
+    "configuration": {
+      "driver": "580.178.04",
+      "kernel": "7.0.0-1019-nvidia-64k",
+      "node_0_median_mhz": 2470,
+      "node_1_median_mhz": 2483
+    },
+    "hosts": [
+      "node-0",
+      "node-1"
+    ],
+    "topology": "2\u00d7 DGX Spark TP2, direct ConnectX-7 RoCE (dual rail)"
+  },
+  "started_at": "2026-12-28T00:28:00.562072+00:00",
+  "status": "completed",
+  "workflow": {
+    "edges": [],
+    "orchestrator": "real-workloads.py",
+    "orchestrator_revision": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e"
+  }
+}

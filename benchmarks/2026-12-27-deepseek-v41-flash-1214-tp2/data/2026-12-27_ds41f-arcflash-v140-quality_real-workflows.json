@@ -1,0 +1,108 @@
+{
+  "artifacts": {
+    "report_sha256": "sha256:3af2d6904ddbaeb8c13d7ac0f01c8105abbbf97b920fef9180815bfa864f16e8",
+    "client": "private-operator-workflows-client",
+    "corpus": "private-technical-docs-corpus (45,380 tokens)"
+  },
+  "benchmark": {
+    "kind": "agent_workflow",
+    "seed": null,
+    "selection": "Cold 45K document QA, cached follow-up, 2-turn storage tool call, and 4-session concurrent batch",
+    "suite": "operator workflows",
+    "version": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e"
+  },
+  "comparability": {
+    "input_set_id": "sha256:846fa970e60d229fdc427630442b357293d28247bb2b77fe7359cf383a7139a3",
+    "limitations": [
+      "VISION=0 isolated trial on drained dual-GPU pair.",
+      "Quality preset keeps all 6/6 routed experts (no expert pruning).",
+      "CUDA 13.3 container on driver 580.178.04; local offline build from sha256:1481dc66."
+    ],
+    "scorer_version": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e",
+    "tool_schema_sha256": "sha256:c74d6fcac4714065ebff7f2ec00a88a1dbab05e993a3bb2a99b11122c561efa3"
+  },
+  "components": [
+    {
+      "id": "actor",
+      "model": {
+        "name": "Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw",
+        "quantization": "EXL3 2.92 bpw, unpruned (6/6 experts)",
+        "revision": "d6b31baf100cc5952ca854a1111f7bbf0bf7545f"
+      },
+      "reasoning": {
+        "temperature": 0,
+        "thinking": false
+      },
+      "recipe": {
+        "configuration": {
+          "build_commit": "28bd4787592c0d6a6491c39e97b2e481f6164c42",
+          "context": 524288,
+          "expert_pruning": false,
+          "gm_fp8_v2": 1,
+          "pf_8k": 1,
+          "pool_tokens": 524288,
+          "profile": "quality",
+          "slots": 4,
+          "vision": false
+        },
+        "id": "wojo/ArcFlash-DSV41-1214-4M-2x-Spark",
+        "revision": "e6f7652cc5c463071b9a9103015c9864923e64f3"
+      },
+      "role": "actor",
+      "runtime": {
+        "image": "sha256:f404e9e2cf1af30742ece1ef86bf5d8ef1d828297f4c9a6db1972e443724c980",
+        "name": "TensorFold Zig (ArcFlash v1.4.0)",
+        "version": "1ce28b9630b8a76c5a218bcc0b10d3fe15d7537e + ArcFlash 268 patches"
+      }
+    }
+  ],
+  "configuration_fingerprint": "0d06d525beb1ffbd4108449f96f90f9673ec12ba52340679dab0c2d5b936e11d",
+  "execution": {
+    "concurrency": 4,
+    "serial_concurrency": 1,
+    "trials": 6,
+    "warmups": 0
+  },
+  "metrics": {
+    "performance": {
+      "batch_wall_s": 21.7235,
+      "cold_docs_prefill_tok_s": 5575.8,
+      "cold_docs_prompt_tokens": 45380.0,
+      "cold_docs_ttft_s": 8.1388,
+      "cold_docs_wall_s": 8.409,
+      "serial_tool_wall_s": 1.4892,
+      "warm_docs_cache_tokens": 45376.0,
+      "warm_docs_ttft_s": 0.3966,
+      "warm_docs_wall_s": 0.6056
+    },
+    "quality": {
+      "docs_turns_attempted": 36,
+      "docs_turns_passed": 36,
+      "request_errors": [],
+      "tool_sessions_attempted": 18,
+      "tool_sessions_passed": 18
+    }
+  },
+  "run_id": "2026-12-27_ds41f-arcflash-v140-quality_real-workflows",
+  "schema_version": 1,
+  "serving": {
+    "configuration": {
+      "driver": "580.178.04",
+      "kernel": "7.0.0-1019-nvidia-64k",
+      "node_0_median_mhz": 2444,
+      "node_1_median_mhz": 2476
+    },
+    "hosts": [
+      "node-0",
+      "node-1"
+    ],
+    "topology": "2\u00d7 DGX Spark TP2, direct ConnectX-7 RoCE (dual rail)"
+  },
+  "started_at": "2026-12-27T20:38:52.284042+00:00",
+  "status": "completed",
+  "workflow": {
+    "edges": [],
+    "orchestrator": "real-workloads.py",
+    "orchestrator_revision": "b31c7de2ab88e8d603bf03bf64345949597c0dcd0b369655500e1d994817fe9e"
+  }
+}
