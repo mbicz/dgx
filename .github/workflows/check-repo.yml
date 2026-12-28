@@ -1,0 +1,14 @@
+name: Check repository conformance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run deterministic repo conformance check & self-tests
+        run: python3 scripts/check_repo.py --self-test

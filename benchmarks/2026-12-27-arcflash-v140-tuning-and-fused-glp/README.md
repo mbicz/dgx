@@ -1,10 +1,10 @@
-# 2026-12-27 — ArcFlash v1.4.0 promotion, unpruned 6/6 hill-climb, and fused TP=2 GLP
+# 2026-12-27 — `ArcFlash@v1.4.0` promotion, unpruned 6/6 hill-climb, and fused TP=2 GLP
 
-**Result:** Promoted [**ArcFlash `v1.4.0` Quality**](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/releases/tag/v1.4.0) ([EXL3 `2.92 bpw`](https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw), unpruned 6/6 experts, `VISION=1` on worker) to live serving, hill-climbed its unpruned configuration from `21.58 s` down to **`18.95 s`** on the 4-session real workflow batch (`+13.8%` faster, `6,547 tok/s` cold 128K raw, `377K` needle `CORRECT`), and forward-ported **GLP spec-3 steering** with a fused CUDA `mHC post + GLP fold` kernel and Rank-1 TP=2 fix (`27/32` compliance, **`19.72 s`** batch — faster than unoptimized unsteered ArcFlash Quality).
+**Result:** Promoted [**`ArcFlash@v1.4.0` Quality**](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/releases/tag/v1.4.0) ([EXL3 `2.92 bpw`](https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw), unpruned 6/6 experts, `VISION=1` on worker) to live serving, hill-climbed its unpruned configuration from `21.58 s` down to **`18.95 s`** on the 4-session real workflow batch (`+13.8%` faster, `6,547 tok/s` cold 128K raw, `377K` needle `CORRECT`), and forward-ported **GLP spec-3 steering** with a fused CUDA `mHC post + GLP fold` kernel and Rank-1 TP=2 fix (`27/32` compliance, **`19.72 s`** batch — faster than unoptimized unsteered ArcFlash Quality).
 
 ## 1. Vision-on parity (`VISION=1` on worker node)
 
-Moving ArcFlash `v1.4.0` Quality live with `VISION=1`, `VISION_ON_WORKER=1`, `VISION_ALLOW_URLS=0`, and `512K` split KV pool inside the `2,044 MiB` display carveout showed zero speed penalty versus the isolated `VISION=0` trial (`21.58 s` vs `21.72 s` 4-session batch; `56.7/122.1` vs `55.8/122.5` SparkDash prose; `6,067/6,174` vs `6,061/6,161` cold 32K/128K prefill; `22/22` vision ordering; `7/7` needles up to `377K`).
+Moving `ArcFlash@v1.4.0` Quality live with `VISION=1`, `VISION_ON_WORKER=1`, `VISION_ALLOW_URLS=0`, and `512K` split KV pool inside the `2,044 MiB` display carveout showed zero speed penalty versus the isolated `VISION=0` trial (`21.58 s` vs `21.72 s` 4-session batch; `56.7/122.1` vs `55.8/122.5` SparkDash prose; `6,067/6,174` vs `6,061/6,161` cold 32K/128K prefill; `22/22` vision ordering; `7/7` needles up to `377K`).
 
 Operational finding: when a `377K`-token prefill started immediately after a vision batch, the worker node's hot vision process (`~2.7 GiB` combined RSS + CUDA context) overlapped with the `3,037 MiB` 8K prefill workspace and tripped the memory guard (`878 MiB` available). Lowering `VISION_IDLE_UNLOAD_S` from `60` to `10` reclaimed worker headroom in `10 s` (`6.4 GiB` available) and passed the `377K` needle cleanly (`61.62 s` prefill, `6,119 tok/s`, `CORRECT`).
 
@@ -31,9 +31,9 @@ Checkpoint accounting showed that default `PROFILE=quality` read `629.2 MB/Spark
 - **`PF_OVERLAP=2` / `PF_TBO=1`:** Incompatible with `SHORT_JOIN=1`.
 - **Lossy `EXPERT_TOPP=0.90 / 0.85`:** Faster on synthetic single-prompt decode (`+4–10%`) but slower end-to-end than unpruned lossless `C1` / `C4` on mixed 4-session agent batches (`21.93–22.58 s` vs `18.96–19.41 s`).
 
-## 3. Fused TP=2 GLP spec-3 steering on ArcFlash `v1.4.0`
+## 3. Fused TP=2 GLP spec-3 steering on `ArcFlash@v1.4.0`
 
-Forward-porting GLP spec-3 (`project` mode at `hc_fold_pre_engram`, layers 1–30, `alpha=1.0`) onto ArcFlash `v1.4.0`'s split-mHC (`TF_DSV41_MHC_PF_SPLIT=1`) and `ENC_CQSP64` prefill required three fixes/optimizations:
+Forward-porting GLP spec-3 (`project` mode at `hc_fold_pre_engram`, layers 1–30, `alpha=1.0`) onto `ArcFlash@v1.4.0`'s split-mHC (`TF_DSV41_MHC_PF_SPLIT=1`) and `ENC_CQSP64` prefill required three fixes/optimizations:
 1. **Rank-1 TP=2 steering bug fix:** `tf-dsv41 follow` previously never loaded the GLP vector on Rank 1, leaving half the rows unsteered in split-mHC TP=2 prefill. Propagating `TF_DSV41_GLP` / `TF_DSV41_GLP_ALPHA` to Rank 1 lifted compliance on a 32-prompt refusal probe from `1/32` (unsteered) and `10–12/32` (Rank-0-only) to **`27/32` (`0` garbled)**.
 2. **`ENC_CQSP64` dual-panel projection:** Both attention panels in `L.part` are projected before `cqsp_local` swaps panels across ranks.
 3. **Fused CUDA kernel (`dsv41_mhc_pf_post_glp_kernel`):** Single-pass 320-thread/row kernel fusing `mHC post_only + GLP fold projection` on whole slices (`glp_site_rows=0`), halving synthetic 32K prefill overhead from `−4.93%` (`5,509 tok/s` unfused) to **`−2.51%`** (`5,649 tok/s` fused; SparkDash `−0.2% / −1.0% / −0.6%` at 8K/32K/128K), right at the ~`2.6%` DRAM bandwidth floor.
