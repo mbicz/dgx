@@ -2,6 +2,11 @@
 
 Matched comparison of four two-Spark serving builds on identical hardware, identical `SparkDash` prompt/salt inputs, and identical realistic document + tool-calling workflows.
 
+**Key takeaways:**
+- [**ArcFlash `v1.4.0` Quality**](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/releases/tag/v1.4.0) (EXL3 `2.92 bpw`, unpruned `6/6` experts) achieved the fastest real-document prefill (`8.14 s` / `5,576 tok/s`), fastest 4-session concurrent workflow batch (`21.72 s`), and highest strict tool-call accuracy (`18/18`), outperforming Mia `v1.5.2`, Mia `v1.6.1`, and Majewski `ds41-fast` `v0.20.0`.
+- **Synthetic vs real gap under NVMe offload:** `ds41-fast` `v0.20.0` led repetitive SparkDash 128K filler (`7,775 tok/s`, `6 ms` warm exact repeat) but dropped **−64%** on real 45K technical docs (`2,769 tok/s`) while reading `4.2 TB` across both internal NVMe drives in 14 minutes (`0.0000 GiB` USB-C I/O); all-in-RAM ArcFlash Quality dropped only **−9%** (`6,161 → 5,576 tok/s`).
+- **Unpruned EXL3 (`6/6`) vs Mia `v1.6.1`:** Mia `v1.6.1` defaults (`PF_MOE_FP8=0`, `PF_4K=0`, `EXPERT_TOPP=0.85`) matched `v1.5.2` on real prefill (`2,523 tok/s`) and missed `1/18` tool workflows, whereas ArcFlash Quality ran `2.2×` faster on real prefill and passed `18/18` tools.
+
 ## Tested builds & exact provenance
 
 | Arm | Upstream repo & commit | Engine / Library | Weights revision | Key settings |
@@ -29,7 +34,7 @@ Matched comparison of four two-Spark serving builds on identical hardware, ident
 
 ## Methodology
 
-### 1. Pinned SparkDash replay (`scripts/sparkdash_replay.py`)
+### 1. Pinned SparkDash replay ([`scripts/sparkdash_replay.py`](../../scripts/sparkdash_replay.py))
 - Source constants pinned to [`MiaAI-Lab/sparkDash`](https://github.com/MiaAI-Lab/sparkDash) @ `e9504e532b8b1c865bfe8314ee25dedd45d860a2` (verified by SHA-256 on every run; dashboard not installed).
 - Shared salt across all four arms (`gx10-20261227-tp2-v1`):
   - **Cold prefill:** 3× 8K (`8,207` tok), 3× 32K (`32,783` tok), 2× 128K (`131,087` tok) salted filler prompts at `temperature=0`, thinking off, `max_tokens=8`, plus 3× tiny 16-token overhead calibration probes. Both raw (`prompt_tokens / ttft_s`) and overhead-adjusted rates reported.
