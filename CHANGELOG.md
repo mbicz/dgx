@@ -2,6 +2,13 @@
 
 Reverse-chronological record of serving changes, OS/driver upgrades, and benchmark studies on the 2× DGX Spark (`ASUS GX10`) fleet. Full tables, methodology, and sanitized receipts live under [`benchmarks/`](benchmarks/).
 
+## 2026-12-28 — Lossless 12-bit `PACK12` decode harvest on `ArcFlash@v1.6.1`
+
+- Audited [`MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks) decode PRs `#361`–`#370` against [`ArcFlash@v1.6.1`](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/releases/tag/v1.6.1) (`C4`); ported and ABBA-benchmarked [`#367`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/pull/367) (`TF_DSV41_PACK12=both`) and [`#366`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/pull/366) (`TF_DSV41_FRONT_SPLIT=mhc`).
+- Isolated an `ArcFlash@v1.6.1` `ROUTER_ROUND=1` × `L2PF` mismatch at `R = 9..16`: switching to `ROUTER_ROUND=0` (or skipping `round_kernel` when a `PACK12` gate twin is resident) eliminated `+0.73` to `+1.20 ms` across `R = 9..16`, beating control on `13/16` verify row counts (`R = 1..8`, `R = 10..14`) with `12/12` bit-exact greedy parity under fixed `CALIB_FILE`. Dropped `FRONT_SPLIT=mhc` (required disabling `MHC_DEFER_AT=exchange` and `COEF_LATE=1`).
+- Promoted `ArcFlash@v1.6.1` + `C4` + `PACK12=both` (`ROUTER_ROUND=0`) to live serving (`VISION=1`): live `steady_c2` **`100.2 tok/s`** (`+4.8%`), `steady_c4` **`129.0 tok/s`**, `tool_stream` **`69.7 tok/s`** (`+8.1%`), `0` stalls `>100 ms`, `22/22` vision ordering.
+- **Report:** [`benchmarks/2026-12-28-arcflash-v161-pack12-decode-harvest/`](benchmarks/2026-12-28-arcflash-v161-pack12-decode-harvest/README.md)
+
 ## 2026-12-28 — Host R595 (`595.112.07`), CUDA `13.3` vs `13.5`, and `ArcFlash@v1.6.1`
 
 - Upgraded both Sparks to Canonical-signed **NVIDIA `595.112.07`** + kernel **`7.0.0-1028-nvidia-64k`** (`kho=off`) with stock [`spark-attic@v0.1.9`](https://github.com/bertholomus/spark-attic) (`0` validation mismatches, `+3.7–3.9 GiB/node` free RAM, `+6–8%` decode, `+7.5%` 8K cold prefill).
