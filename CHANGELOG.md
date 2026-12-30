@@ -2,6 +2,14 @@
 
 Reverse-chronological record of serving changes, OS/driver upgrades, and benchmark studies on the 2× DGX Spark (`ASUS GX10`) fleet. Full tables, methodology, and sanitized receipts live under [`benchmarks/`](benchmarks/).
 
+## 2026-12-29 — Full-vocabulary GPU semi-autoregressive DSpark Markov (`TF_DSV41_DRAFT_FULL_MARKOV=1`) on `ArcFlash@v1.6.1`
+
+- Profiled `ArcFlash@v1.6.1` decode graphs directly on 2× GX10: target verification consumes `26.14 ms/round` (`91.4%`; `12.0 ms` at `R=2`, `15.3 ms` at `R=3` routed EXL3 experts) while `draft.wait` is only `2.25 ms/round` (`7.9%`), ruling out DSpark micro-kernel tweaks (`T8/MIX8`, `DENSE_PDL`, `ROT_FOLD`, `L2PF` all passed `12/12` parity inside noise) and trained/confidence-skip drafter heuristics.
+- Diagnosed the root CUDA DSpark bottleneck: [TensorFold](https://github.com/ashhart/TensorFold) CUDA selects only top-64 candidates per rank (`128` across `TP=2`) from raw `base` logits *before* adding `markov_head(prev, id)` (unlike TensorFold's Metal path, which already runs full-vocab GPU Markov).
+- Implemented opt-in, zero-training, CUDA-graphed full-vocabulary (`129,280`-token) GPU Markov scoring natively coupled with per-step `TF_DSV41_DS_HEAD2=1` 6-bit refinement (`TF_DSV41_DRAFT_FULL_MARKOV=1`, default OFF; zero-spill `sm_121` kernels `dsv41_ds_fm_init`/`score`/`step`, `+1.04 MiB` extra VRAM).
+- Verified in a carryover-reset cross-boot ABBA on unpruned `6/6` experts (`stock-open` → `full-markov-b1` → `full-markov-head0` → `full-markov-b2` → `stock-close`, `6,275` CUDA graph replays, `0` eager, `120/120` chain checks): **`+13.49%` C1 prose** (`55.67 → 63.18 tok/s` mean, peak `67.8`, acceptance `0.4410 → 0.5706`, `+12.96 pp`), **`+5.45%` agg / `+6.72%` med C1 `thinking=True` agent** (`73.23 → 77.22 tok/s`, faster on `6/6` prompts), and **`+13.72%` C4 multi-stream** (`128.69 → 146.35 tok/s`, peak `152.0`). Per-step `DS_HEAD2=1` matched exact 6-bit head acceptance (`0.5717` vs `0.5720`) while saving `0.50 ms/pass`.
+- **Report:** [`benchmarks/2026-12-29-arcflash-v161-full-markov-dspark/`](benchmarks/2026-12-29-arcflash-v161-full-markov-dspark/README.md)
+
 ## 2026-12-28 — GB10 2 MiB physical page-kind sorting (`TF_DSV41_PAGE_SORT=1`) on `ArcFlash@v1.6.1`
 
 - Audited remaining decode levers across [`ArcFlash@v1.6.1`](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/releases/tag/v1.6.1), [`MiaAI-Lab`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks), [TensorFold](https://github.com/ashhart/TensorFold), and [`knapcio/ds41-fast@v0.20.3`](https://github.com/knapcio/ds41-fast/releases/tag/v0.20.3); rejected `TF_TP_PLAN_SPIN_US=100000` and `TF_CUDA_SCHED=spin` in a matched ABBA (inside noise).
