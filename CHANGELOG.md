@@ -7,6 +7,7 @@ Reverse-chronological record of serving changes, OS/driver upgrades, and benchma
 - Under four concurrent `153K–208K`-token agent sessions with the vision worker resident (`2.86 GiB` RSS), worker `MemAvailable` stayed under the `1.5 GiB` guard for `4,047 ms` (low `1,256 MiB`) and memguard killed rank 1 (`NV_ERR_NO_MEMORY` the same second). `16` other dips that day recovered; the head logged none. modeld had the lane ready again in about two minutes.
 - Staged in the stock lane's `local.sh` (next launch): `MEMGUARD_HOLD_S 4→10`, `FLOOR_HARD_GIB 1.4→1.8`, `PF_WS_FLOOR_GIB 1.4→2.0`, `GRAPH_FLOOR_GIB 3.5→4.0`, `GRAPHS_MAX 48→32`, `SESSION_RESIDENT_GIB 1.0→0.25`, `VISION_IDLE_UNLOAD_S 10→5`. `DRY_RUN=1` passes; not yet verified under load and performance not re-measured.
 - Documented upstream as comments only: [wojo/ArcFlash-DSV41-1214-4M-2x-Spark#5](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/pull/5).
+- **Report:** [`benchmarks/2026-12-30-memguard-headroom/`](benchmarks/2026-12-30-memguard-headroom/README.md)
 
 ## 2026-12-29 — Full-vocabulary GPU semi-autoregressive DSpark Markov (`TF_DSV41_DRAFT_FULL_MARKOV=1`) on `ArcFlash@v1.6.1`
 
