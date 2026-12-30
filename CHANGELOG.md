@@ -2,6 +2,12 @@
 
 Reverse-chronological record of serving changes, OS/driver upgrades, and benchmark studies on the 2× DGX Spark (`ASUS GX10`) fleet. Full tables, methodology, and sanitized receipts live under [`benchmarks/`](benchmarks/).
 
+## 2026-12-30 — Memory-guard headroom after a worker kill
+
+- Under four concurrent `153K–208K`-token agent sessions with the vision worker resident (`2.86 GiB` RSS), worker `MemAvailable` stayed under the `1.5 GiB` guard for `4,047 ms` (low `1,256 MiB`) and memguard killed rank 1 (`NV_ERR_NO_MEMORY` the same second). `16` other dips that day recovered; the head logged none. modeld had the lane ready again in about two minutes.
+- Staged in the stock lane's `local.sh` (next launch): `MEMGUARD_HOLD_S 4→10`, `FLOOR_HARD_GIB 1.4→1.8`, `PF_WS_FLOOR_GIB 1.4→2.0`, `GRAPH_FLOOR_GIB 3.5→4.0`, `GRAPHS_MAX 48→32`, `SESSION_RESIDENT_GIB 1.0→0.25`, `VISION_IDLE_UNLOAD_S 10→5`. `DRY_RUN=1` passes; not yet verified under load and performance not re-measured.
+- Documented upstream as comments only: [wojo/ArcFlash-DSV41-1214-4M-2x-Spark#5](https://github.com/wojo/ArcFlash-DSV41-1214-4M-2x-Spark/pull/5).
+
 ## 2026-12-29 — Full-vocabulary GPU semi-autoregressive DSpark Markov (`TF_DSV41_DRAFT_FULL_MARKOV=1`) on `ArcFlash@v1.6.1`
 
 - Profiled `ArcFlash@v1.6.1` decode graphs directly on 2× GX10: target verification consumes `26.14 ms/round` (`91.4%`; `12.0 ms` at `R=2`, `15.3 ms` at `R=3` routed EXL3 experts) while `draft.wait` is only `2.25 ms/round` (`7.9%`), ruling out DSpark micro-kernel tweaks (`T8/MIX8`, `DENSE_PDL`, `ROT_FOLD`, `L2PF` all passed `12/12` parity inside noise) and trained/confidence-skip drafter heuristics.

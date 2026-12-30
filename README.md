@@ -12,7 +12,9 @@ I do not maintain custom inference recipes here. This repository tracks **the cu
 |---|---|
 | **Hardware & fabric** | 2× ASUS GX10 (GB10 `sm_121`, 128 GB unified RAM each), uncapped GPU clocks (`2,450–2,502 MHz` busy), dual-rail 200GbE RoCEv2 (`rocep1s0f0` + `roceP2p1s0f0`, MTU 9000, GID 3) |
 | **OS & driver** | Ubuntu 24.04 ARM64, kernel `7.0.0-1028-nvidia-64k` (`kho=off`), Canonical-signed NVIDIA driver `595.112.07`, `pytorch:26.07-py3` (`CUDA 13.3` runtime), [`spark-attic@v0.1.9`](https://github.com/bertholomus/spark-attic) (`2,044 MiB` `2MB` pages/node), `vm.watermark_boost_factor=0` |
-| **Recipe & tuning** | `ArcFlash@v1.6.1` (`PROFILE=quality` unpruned `6/6` + bit-exact `ENGRAM_X8=1`, `ENGRAM_X8_TP=1`, `ENGRAM_OWN_PF=1`, `ENC_CQSP64_START=0`, `GM_GU2=1`, `GRAPHS_MAX=48`, `MHC_PF_FP8_COMM=1`, `TF_DSV41_PACK12=both`, `ROUTER_ROUND=0`, `TF_DSV41_PAGE_SORT=1`, `TF_DSV41_DRAFT_FULL_MARKOV=1`, native `PARALLEL=4` `CED_DEVICE=1`), `512K` context/pool in display carveout, vision on worker (`10 s` idle unload, data URLs only) |
+| **Recipe & tuning** | `ArcFlash@v1.6.1` (`PROFILE=quality` unpruned `6/6` + bit-exact `ENGRAM_X8=1`, `ENGRAM_X8_TP=1`, `ENGRAM_OWN_PF=1`, `ENC_CQSP64_START=0`, `GM_GU2=1`, `GRAPHS_MAX=32`, `MHC_PF_FP8_COMM=1`, `TF_DSV41_PACK12=both`, `ROUTER_ROUND=0`, `TF_DSV41_PAGE_SORT=1`, `TF_DSV41_DRAFT_FULL_MARKOV=1`, native `PARALLEL=4` `CED_DEVICE=1`), `512K` context/pool in display carveout, vision on worker (`5 s` idle unload, data URLs only), memory headroom (`MEMGUARD_HOLD_S=10`, `FLOOR_HARD_GIB=1.8`, `PF_WS_FLOOR_GIB=2.0`, `GRAPH_FLOOR_GIB=4.0`, `SESSION_RESIDENT_GIB=0.25`) |
+
+> **Stability (2026-12-30):** memguard killed worker rank 1 once under four `153K–208K`-token sessions plus the vision worker. The headroom values above are staged in `local.sh` and take effect at the next launch; they are not yet verified under that load, and the figures below were measured before them.
 
 ### Measured live performance (`ArcFlash@v1.6.1` + `C4` + `PACK12` + `PAGE_SORT` + `DRAFT_FULL_MARKOV`)
 
