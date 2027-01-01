@@ -1,0 +1,68 @@
+{
+  "study": "2026-12-31-arcflash-v171-promotion",
+  "winner": {
+    "recipe": "wojo/ArcFlash-DSV41-1214-4M-2x-Spark",
+    "tag": "ArcFlash@v1.7.1",
+    "recipe_commit": "08dfe06008312e81c38c59225e20d8987f677ff9",
+    "local_rebase_commit": "1e88fb9e23602349a761651c1c6cf8a356124a09",
+    "engine_commit": "1ce28b9630b8a76c5a218bcc0b10d3fe15d7537e",
+    "patch_count": 315,
+    "glp": 0,
+    "image_id": "sha256:786f1b048b02971c515636ef67e178b8ab06bc63daa3c1f9c0269e120dc9dbb6",
+    "overlay_sha256": "7bcd3999480e9354d99fcc19b87345041182b6753bf2462842890b3d1ace753b",
+    "lane_config_sha256": "326e92d7b6497bd31f498b5a6be47e9c95590ba0fa5bfee3a15f160eb6c29784"
+  },
+  "matched_screen": {
+    "order": ["stock-A", "wojo-A", "wojo-B", "stock-B"],
+    "requests": 120,
+    "c1_tok_s_boot_medians": {
+      "stock": [62.58, 62.36],
+      "wojo": [63.40, 63.75],
+      "stock_mean": 62.47,
+      "wojo_mean": 63.58,
+      "change_pct": 1.78,
+      "spread_pct": {"stock": 0.36, "wojo": 0.55},
+      "token_hashes_matched": "6/6"
+    },
+    "c4_aggregate_tok_s_boot_medians": {
+      "stock": [149.28, 148.53],
+      "wojo": [151.26, 151.27],
+      "stock_mean": 148.90,
+      "wojo_mean": 151.27,
+      "change_pct": 1.59,
+      "spread_pct": {"stock": 0.51, "wojo": 0.01},
+      "requests_completed": 120,
+      "candidate_variant_absent_from_controls": "1/24"
+    }
+  },
+  "promotion_activation": {
+    "started_at": "2026-12-31T14:17:02-08:00",
+    "verified_at": "2026-12-31T14:18:34-08:00",
+    "elapsed_seconds": 92,
+    "smoke": {"engine_8011": "391", "modeld_8090": "391", "litellm_4000": "391"},
+    "litellm_declared_tool_schema": "PASS",
+    "litellm_vision_fixture": "Red",
+    "prepared_files_read_only": 44,
+    "prepared_written": 0,
+    "worst_serving_point_gib": {"rank0": 4.32, "rank1": 3.67},
+    "hard_floor_gib": 1.8,
+    "warnings": [
+      "rank0: CQSP-64 unavailable or outside the memory budget",
+      "rank0: prefill workspace exceeds rank budget; 2048-row fallback",
+      "rank1: prefill workspace leaves less than hard floor; 2048-row fallback"
+    ]
+  },
+  "parser": {
+    "tools_omitted_or_empty_leak": "12/12",
+    "declared_tool_round_trip": "PASS",
+    "tool_choice_none": "PASS",
+    "well_formed_undeclared_tool": "PASS with ArcFlash@v1.7.1 patch 0309",
+    "malformed_dsml_resolved": false
+  },
+  "open_qualification": [
+    "96K single-writer matched comparison",
+    "reverse-order BAAB repeat",
+    "L2-prefetch-default ablation on accepted build",
+    "malformed-DSML parser case with tools omitted or empty"
+  ]
+}

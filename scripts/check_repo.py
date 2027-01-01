@@ -340,9 +340,9 @@ def run_self_test(repo_root: Path) -> int:
             ),
         ),
         (
-            "using unqualified bare v1.6.1 in README.md",
+            "using unqualified bare v1.7.1 in README.md",
             lambda r: (r / "README.md").write_text(
-                (r / "README.md").read_text().replace("ArcFlash@v1.6.1", "v1.6.1", 1)
+                (r / "README.md").read_text().replace("ArcFlash@v1.7.1", "v1.7.1", 1)
             ),
         ),
         (
